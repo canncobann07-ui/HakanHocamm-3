@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doğum Gününüz Kutlu Olsun Hocam!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81);
+      color: #f8fafc;
+      min-height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 900px;
+      min-height: 85vh;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #38bdf8;
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.3);
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      color: #38bdf8;
+    }
+
+    p {
+      font-size: 1.1rem;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+    }
+
+    .game-area {
+      position: relative;
+      width: 100%;
+      height: 55vh;
+      min-height: 280px;
+      background: rgba(30, 41, 59, 0.7);
+      border: 2px dashed rgba(148, 163, 184, 0.4);
+      border-radius: 14px;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    #runBtn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 28px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #8b5cf6, #06b6d4);
+      color: white;
+      cursor: pointer;
+      transition: left 0.25s ease, top 0.25s ease, transform 0.15s ease;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
+      white-space: nowrap;
+    }
+
+    #runBtn:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    #runBtn.final {
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      color: #0f172a;
+      box-shadow: 0 0 20px rgba(234, 179, 8, 0.6);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .birthday-photo {
+      width: 100%;
+      max-height: 58vh;
+      object-fit: contain;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(250, 204, 21, 0.5);
+    }
+
+    #birthdayMessage h2 {
+      font-size: 2rem;
+      color: #facc15;
+      margin-bottom: 10px;
+    }
+
+    #birthdayMessage p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      max-width: 700px;
+      color: #e2e8f0;
+    }
+
+    .restart-btn {
+      margin-top: 14px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+      z-index: 1;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="gameCard">
+    <h1 id="title">Küçük Bir Görev Var Hocam! 🎮</h1>
+    <p id="subtitle">Sürprizi açmak için aşağıdaki butona tıklayabilirsiniz.</p>
+
+    <div class="game-area" id="gameArea">
+      <button id="runBtn">Devam Et</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="birthdayMessage">
+    <img class="birthday-photo" src="hoca.png" alt="Doğum günü fotoğrafı" />
+    <h2>🎉 Doğum Gününüz Kutlu Olsun Hocam! 🎉</h2>
+    <p>
+      Koskoca bir yılı daha geride bıraktık. Bizlere verdiğiniz emekler için çok teşekkür ederiz.
+      Yeni yaşınızın size bol sağlık, mutluluk ve başarı getirmesini dileriz. İyi ki varsınız, saygılarımızla!
+    </p>
+    <button class="restart-btn" onclick="resetGame()">Baştan Oyna</button>
+  </div>
+
+  <script>
+    const runBtn = document.getElementById('runBtn');
+    const subtitle = document.getElementById('subtitle');
+    const gameCard = document.getElementById('gameCard');
+    const birthdayMessage = document.getElementById('birthdayMessage');
+
+    const messages = [
+      'Hop! Kaçtı, bir daha deneyin hocam 😄',
+      'Az kaldı, yakalıyorsunuz!',
+      'Burası biraz hızlı oldu galiba...',
+      'Oyunlarda daha iyi nişan alıyorsunuz hocam! 🎯',
+      'Son birkaç hamle kaldı!',
+      'Tamamdır, pes ettim. Şimdi gerçekten tıklayabilirsiniz! 🏆'
+    ];
+
+    const positions = [
+      { left: 25, top: 25 },
+      { left: 75, top: 25 },
+      { left: 75, top: 75 },
+      { left: 25, top: 75 },
+      { left: 50, top: 25 },
+      { left: 50, top: 50 }
+    ];
+
+    let clicks = 0;
+
+    runBtn.addEventListener('click', () => {
+      if (clicks < 6) {
+        const pos = positions[clicks];
+        runBtn.style.left = pos.left + '%';
+        runBtn.style.top = pos.top + '%';
+        subtitle.textContent = messages[clicks];
+        clicks++;
+
+        if (clicks === 6) {
+          runBtn.textContent = 'Sürprizi Aç 🎁';
+          runBtn.classList.add('final');
+        }
+      } else {
+        gameCard.classList.add('hidden');
+        birthdayMessage.classList.remove('hidden');
+        startConfetti();
+      }
+    });
+
+    function startConfetti() {
+      const colors = ['#facc15', '#38bdf8', '#a855f7', '#22c55e', '#f43f5e'];
+      for (let i = 0; i < 80; i++) {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+        conf.style.animationDelay = (Math.random() * 0.8) + 's';
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 5000);
+      }
+    }
+
+    function resetGame() {
+      clicks = 0;
+      runBtn.style.left = '50%';
+      runBtn.style.top = '50%';
+      runBtn.textContent = 'Devam Et';
+      runBtn.classList.remove('final');
+      subtitle.textContent = 'Sürprizi açmak için aşağıdaki butona tıklayabilirsiniz.';
+      birthdayMessage.classList.add('hidden');
+      gameCard.classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>
