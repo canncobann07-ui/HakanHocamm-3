@@ -80,9 +80,10 @@
       background: linear-gradient(90deg, #8b5cf6, #06b6d4);
       color: white;
       cursor: pointer;
-      transition: left 0.25s ease, top 0.25s ease, transform 0.15s ease;
+      transition: left 0.22s ease, top 0.22s ease, transform 0.15s ease;
       box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4);
       white-space: nowrap;
+      user-select: none;
     }
 
     #runBtn:hover {
@@ -122,30 +123,30 @@
       color: #e2e8f0;
     }
 
-    /* Müzik Çalar Kutusu */
-    .music-player {
+    .music-card {
       width: 100%;
       max-width: 480px;
       margin: 14px auto;
-      padding: 12px;
+      padding: 14px 18px;
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.5);
       border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
-    .music-player span {
-      display: block;
-      font-size: 0.95rem;
-      color: #facc15;
-      margin-bottom: 8px;
+    .music-title {
+      font-size: 0.98rem;
       font-weight: bold;
+      color: #facc15;
     }
 
-    .music-player iframe {
+    .music-card audio {
       width: 100%;
-      height: 180px;
-      border: none;
-      border-radius: 10px;
+      height: 40px;
+      border-radius: 8px;
     }
 
     .restart-btn {
@@ -168,6 +169,7 @@
       border-radius: 2px;
       animation: fall linear forwards;
       z-index: 1;
+      pointer-events: none;
     }
 
     @keyframes fall {
@@ -185,7 +187,7 @@
     <p id="subtitle">Sürprizi açmak için aşağıdaki butona tıklayabilirsiniz.</p>
 
     <div class="game-area" id="gameArea">
-      <button id="runBtn">Devam Et</button>
+      <button id="runBtn" type="button">Devam Et</button>
     </div>
   </div>
 
@@ -197,21 +199,20 @@
       Yeni yaşınızın size bol sağlık, mutluluk ve başarı getirmesini dileriz. İyi ki varsınız, saygılarımızla!
     </p>
 
-    <div class="music-player">
-      <span>🎵 Size Özel Doğum Günü Şarkısı</span>
-      <iframe
-        src="https://www.youtube.com/embed/QFecJpCCkFs"
-        title="İyi ki doğdun HAKAN - İsme Özel Doğum Günü Şarkısı"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen>
-      </iframe>
+    <div class="music-card">
+      <span class="music-title">🎵 İyi ki Doğdun HAKAN</span>
+      <audio controls preload="metadata">
+        <source src="sarki.mp3" type="audio/mpeg" />
+        Tarayıcınız ses oynatmayı desteklemiyor.
+      </audio>
     </div>
 
-    <button class="restart-btn" onclick="resetGame()">Baştan Oyna</button>
+    <button class="restart-btn" type="button" onclick="resetGame()">Baştan Oyna</button>
   </div>
 
   <script>
     const runBtn = document.getElementById('runBtn');
+    const gameArea = document.getElementById('gameArea');
     const subtitle = document.getElementById('subtitle');
     const gameCard = document.getElementById('gameCard');
     const birthdayMessage = document.getElementById('birthdayMessage');
@@ -226,21 +227,42 @@
     ];
 
     const positions = [
-      { left: 25, top: 25 },
-      { left: 75, top: 25 },
-      { left: 75, top: 75 },
-      { left: 25, top: 75 },
-      { left: 50, top: 25 },
-      { left: 50, top: 50 }
+      { left: 22, top: 25 },
+      { left: 78, top: 25 },
+      { left: 78, top: 75 },
+      { left: 22, top: 75 },
+      { left: 50, top: 22 },
+      { left: 50, top: 55 }
     ];
 
     let clicks = 0;
 
+    function moveButtonSafely(leftPct, topPct) {
+      const areaRect = gameArea.getBoundingClientRect();
+      const btnRect = runBtn.getBoundingClientRect();
+
+      const halfW = btnRect.width / 2 + 12;
+      const halfH = btnRect.height / 2 + 12;
+
+      const minX = Math.min(halfW, areaRect.width / 2);
+      const maxX = Math.max(areaRect.width - halfW, areaRect.width / 2);
+      const minY = Math.min(halfH, areaRect.height / 2);
+      const maxY = Math.max(areaRect.height - halfH, areaRect.height / 2);
+
+      const rawX = (areaRect.width * leftPct) / 100;
+      const rawY = (areaRect.height * topPct) / 100;
+
+      const clampedX = Math.min(Math.max(rawX, minX), maxX);
+      const clampedY = Math.min(Math.max(rawY, minY), maxY);
+
+      runBtn.style.left = clampedX + 'px';
+      runBtn.style.top = clampedY + 'px';
+    }
+
     runBtn.addEventListener('click', () => {
       if (clicks < 6) {
         const pos = positions[clicks];
-        runBtn.style.left = pos.left + '%';
-        runBtn.style.top = pos.top + '%';
+        moveButtonSafely(pos.left, pos.top);
         subtitle.textContent = messages[clicks];
         clicks++;
 
